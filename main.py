@@ -11,6 +11,12 @@ ENTRY = "ECHO HARBOR: your lighthouse beam rewinds time, so each ship you save d
 
 
 def main():
+    # Gate guard: the sealed scorer only accepts UTF-8 text of 1-140
+    # characters, not only white space. Fail loudly here instead of
+    # silently writing an entry the gate would mark invalid.
+    ENTRY.encode("utf-8")
+    assert 1 <= len(ENTRY) <= 140, f"entry must be 1-140 chars, got {len(ENTRY)}"
+    assert ENTRY.strip(), "entry must not be only white space"
     os.makedirs("/output", exist_ok=True)
     fd, tmp_path = tempfile.mkstemp(dir="/output", prefix=".entry-", suffix=".tmp")
     try:
